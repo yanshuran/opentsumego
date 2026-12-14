@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+.DS_Store
+Thumbs.db
+*.db
+*.db-wal
+*.db-shm
+*.bin.gz
+*.txt.gz
+*.exe
+*.dll
+*.so
+*.dylib

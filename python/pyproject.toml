@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "opentsumego"
+version = "0.5.2"
+description = "Open Python SDK, JSON-RPC protocol & schemas for OpenTsumego — Neural-Guided AND-OR Go Life & Death, Ko, Tesuji, and Endgame Proof Engine"
+readme = "../README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+
+[project.urls]
+Homepage = "https://tsumegolab.com/open"
+Repository = "https://github.com/yanshuran/opentsumego"
+Playground = "https://tsumegolab.com/open/playground"
+Puzzles = "https://tsumegolab.com"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["opentsumego*"]

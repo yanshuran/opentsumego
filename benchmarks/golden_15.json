@@ -1,0 +1,853 @@
+{
+  "version": 1,
+  "description": "Tsumego Factory 黄金回归验证题库：每次修改求解/先手/打劫/截断策略后必须复测，确保不退步、越改越聪明。",
+  "puzzles": [
+    {
+      "code": "TSM-00001",
+      "name": "开放外围杀白（无外框开放对杀）",
+      "tags": [
+        "life_death",
+        "no_frame"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "hs",
+        "ir",
+        "jq",
+        "ks",
+        "lr"
+      ],
+      "init_white": [
+        "is",
+        "jr",
+        "js",
+        "kp",
+        "kr",
+        "lq"
+      ],
+      "crop_box": {
+        "x1": 6,
+        "y1": 12,
+        "x2": 12,
+        "y2": 18,
+        "corner": "bottom"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "L3"
+        ],
+        "is_ko": false,
+        "min_depth": 1,
+        "max_depth": 7
+      }
+    },
+    {
+      "code": "TSM-00004",
+      "name": "斜向棋形角部净杀（死活外框 + 开放外角废地剔除）",
+      "tags": [
+        "life_death",
+        "tsumego_frame",
+        "one_move"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "pr",
+        "qq",
+        "rr",
+        "rs"
+      ],
+      "init_white": [
+        "or",
+        "pq",
+        "qr",
+        "qs"
+      ],
+      "crop_box": {
+        "x1": 13,
+        "y1": 13,
+        "x2": 18,
+        "y2": 18,
+        "corner": "bottom-right"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "Q1"
+        ],
+        "is_ko": false,
+        "min_depth": 1,
+        "max_depth": 1
+      }
+    },
+    {
+      "code": "TSM-00010",
+      "name": "边部一击提吃杀白（1手提光6子精准收尾，不走多余废棋）",
+      "tags": [
+        "life_death",
+        "task_kill"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "pe",
+        "pf",
+        "pg",
+        "ph",
+        "pi",
+        "qd",
+        "qh",
+        "qi",
+        "rd",
+        "re",
+        "rh",
+        "se"
+      ],
+      "init_white": [
+        "pj",
+        "qe",
+        "qf",
+        "qg",
+        "qj",
+        "rf",
+        "rg",
+        "ri",
+        "rj",
+        "sf",
+        "sh",
+        "si"
+      ],
+      "crop_box": {
+        "x1": 9,
+        "y1": 0,
+        "x2": 18,
+        "y2": 9,
+        "corner": "top-right"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "T13"
+        ],
+        "is_ko": false,
+        "min_depth": 1,
+        "max_depth": 5
+      }
+    },
+    {
+      "code": "TSM-00018",
+      "name": "一击提光白5子精准收尾（1 路裙边保护 + 防提光后误走18路废棋）",
+      "tags": [
+        "life_death",
+        "skirt",
+        "task_kill"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "nd",
+        "nf",
+        "od",
+        "og",
+        "pd",
+        "pg",
+        "ph",
+        "qe",
+        "qf",
+        "rf",
+        "rg"
+      ],
+      "init_white": [
+        "kd",
+        "ld",
+        "lf",
+        "md",
+        "ne",
+        "oe",
+        "of",
+        "pe",
+        "pf",
+        "qc",
+        "qd",
+        "qg",
+        "qh",
+        "rd",
+        "rh"
+      ],
+      "crop_box": {
+        "x1": 9,
+        "y1": 0,
+        "x2": 18,
+        "y2": 9,
+        "corner": "top-right"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "N15"
+        ],
+        "is_ko": false,
+        "min_depth": 1,
+        "max_depth": 5
+      }
+    },
+    {
+      "code": "TSM-00023",
+      "name": "原图白先自动探测并反色统一为黑先做活",
+      "tags": [
+        "first_player",
+        "color_swap",
+        "live"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "kh",
+        "ki",
+        "kj",
+        "lg",
+        "lk",
+        "mg",
+        "mk",
+        "ng",
+        "nh",
+        "nj",
+        "nk"
+      ],
+      "init_white": [
+        "lh",
+        "li",
+        "lj",
+        "mh",
+        "mj",
+        "ni",
+        "og",
+        "oh",
+        "oi",
+        "oj",
+        "ok"
+      ],
+      "crop_box": {
+        "x1": 9,
+        "y1": 4,
+        "x2": 18,
+        "y2": 13,
+        "corner": "right"
+      },
+      "expect": {
+        "recommended_first_player": "W",
+        "color_swapped": true,
+        "best_moves_gtp": [
+          "N11"
+        ],
+        "is_ko": false,
+        "min_depth": 1,
+        "max_depth": 5
+      }
+    },
+    {
+      "code": "TSM-00027",
+      "name": "角部夹断净活（Q18 黑先做活）",
+      "tags": [
+        "life_death",
+        "tsumego_frame",
+        "live"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "na",
+        "nb",
+        "oc",
+        "pc",
+        "qc",
+        "rb"
+      ],
+      "init_white": [
+        "mb",
+        "mc",
+        "nc",
+        "od",
+        "pa",
+        "pd",
+        "qd",
+        "rc",
+        "rd"
+      ],
+      "crop_box": {
+        "x1": 9,
+        "y1": 0,
+        "x2": 18,
+        "y2": 9,
+        "corner": "top-right"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "Q18"
+        ],
+        "forbidden_branch_prefixes": [
+          [
+            "Q18",
+            "R19",
+            "S19"
+          ],
+          [
+            "Q18",
+            "S19",
+            "R18"
+          ]
+        ],
+        "min_depth": 1,
+        "max_depth": 9
+      }
+    },
+    {
+      "code": "TSM-00042",
+      "name": "经典复杂多手杀白（b18+ 高精度标杆，防策略演进退步）",
+      "min_model_tier": "b18",
+      "tags": [
+        "life_death",
+        "deep"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "ne",
+        "nf",
+        "ng",
+        "od",
+        "oh",
+        "pd",
+        "ph",
+        "qd",
+        "qg"
+      ],
+      "init_white": [
+        "md",
+        "mh",
+        "nd",
+        "nh",
+        "oe",
+        "of",
+        "og",
+        "qe",
+        "qf"
+      ],
+      "crop_box": {
+        "x1": 9,
+        "y1": 0,
+        "x2": 18,
+        "y2": 9,
+        "corner": "top-right"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "Q15"
+        ],
+        "is_ko": false,
+        "min_depth": 3,
+        "max_depth": 9
+      }
+    },
+    {
+      "code": "TSM-00856",
+      "name": "无外框开放外围 + 第3手寻劫打劫杀白（防弱势方打劫被外围净招压过误反色）",
+      "tags": [
+        "ko",
+        "no_frame",
+        "first_player"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "na",
+        "nb",
+        "nc",
+        "nd",
+        "ne",
+        "oe",
+        "pd",
+        "qd",
+        "ra",
+        "rc",
+        "rd",
+        "sb",
+        "sd"
+      ],
+      "init_white": [
+        "oa",
+        "ob",
+        "oc",
+        "od",
+        "pc",
+        "pe",
+        "pf",
+        "qa",
+        "qb",
+        "qc",
+        "qe",
+        "rb",
+        "re",
+        "rf"
+      ],
+      "crop_box": {
+        "x1": 11,
+        "y1": 0,
+        "x2": 18,
+        "y2": 7,
+        "corner": "top-right"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "Q19",
+          "Q18"
+        ],
+        "required_ok_moves_gtp": [
+          "Q19",
+          "Q18"
+        ],
+        "is_ko": true,
+        "min_depth": 1,
+        "max_depth": 7
+      }
+    },
+    {
+      "code": "TSM-00872",
+      "name": "次强抵抗变化图统一任务剪尾与宽容度锁死（防多走第6/7手官子废棋）",
+      "tags": [
+        "life_death",
+        "variation_prune"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "bj",
+        "bk",
+        "bl",
+        "bm",
+        "bn",
+        "cj",
+        "cn",
+        "dj",
+        "dn",
+        "fh",
+        "fp",
+        "gp",
+        "hj",
+        "hn",
+        "ho",
+        "hp",
+        "ij",
+        "jj",
+        "jk",
+        "jl"
+      ],
+      "init_white": [
+        "ap",
+        "bp",
+        "dp",
+        "fr",
+        "gr",
+        "hr",
+        "jn",
+        "jp"
+      ],
+      "crop_box": {
+        "x1": 0,
+        "y1": 7,
+        "x2": 10,
+        "y2": 18,
+        "corner": "bottom-left"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "E3"
+        ],
+        "forbidden_branch_prefixes": [
+          [
+            "E3",
+            "D3",
+            "E2",
+            "D2",
+            "E1",
+            "B2",
+            "E4"
+          ]
+        ],
+        "min_depth": 1,
+        "max_depth": 5
+      }
+    },
+    {
+      "code": "TSM-00868",
+      "name": "左下角对杀防对手脱先跑到题外走大场（目标邻近度守卫）",
+      "tags": [
+        "capturing_race",
+        "tenuki_guard"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "ap",
+        "bp",
+        "cp",
+        "cr",
+        "cs",
+        "dq",
+        "dr",
+        "eq"
+      ],
+      "init_white": [
+        "aq",
+        "bn",
+        "bq",
+        "br",
+        "bs",
+        "co",
+        "cq",
+        "do",
+        "dp"
+      ],
+      "crop_box": {
+        "x1": 0,
+        "y1": 9,
+        "x2": 9,
+        "y2": 18,
+        "corner": "bottom-left"
+      },
+      "expect": {
+        "best_moves_gtp": [
+          "A1",
+          "A2",
+          "B5",
+          "A5"
+        ],
+        "forbidden_branch_prefixes": [
+          [
+            "A2",
+            "E6"
+          ],
+          [
+            "A2",
+            "E4"
+          ],
+          [
+            "A1",
+            "E6"
+          ]
+        ],
+        "min_depth": 1,
+        "max_depth": 5
+      }
+    },
+    {
+      "code": "TSM-00871",
+      "name": "防局部框涂色倒挂（第3手直接提光S16，禁止亏目走P17/P18）",
+      "tags": [
+        "life_death",
+        "anti_inversion"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "pd",
+        "pe",
+        "qb",
+        "qc",
+        "qf",
+        "rb",
+        "rf",
+        "sf"
+      ],
+      "init_white": [
+        "mc",
+        "nc",
+        "pb",
+        "pc",
+        "qd",
+        "qe",
+        "rc",
+        "re",
+        "sb",
+        "sd"
+      ],
+      "crop_box": {
+        "x1": 9,
+        "y1": 0,
+        "x2": 18,
+        "y2": 9,
+        "corner": "top-right"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "T15"
+        ],
+        "forbidden_branch_prefixes": [
+          [
+            "T15",
+            "P16",
+            "P17"
+          ],
+          [
+            "T15",
+            "P16",
+            "P18"
+          ]
+        ],
+        "min_depth": 1,
+        "max_depth": 7
+      }
+    },
+    {
+      "code": "TSM-00840",
+      "name": "中腹吃子题外扩2路+危急棋块真气解锁（解放J8，禁止错变化K9->L9->L11）",
+      "tags": [
+        "center",
+        "liberties"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "hj",
+        "hk",
+        "ii",
+        "jj"
+      ],
+      "init_white": [
+        "ij",
+        "ik",
+        "ji",
+        "kj"
+      ],
+      "crop_box": {
+        "x1": 6,
+        "y1": 6,
+        "x2": 11,
+        "y2": 11,
+        "corner": "center"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "K9"
+        ],
+        "forbidden_branch_prefixes": [
+          [
+            "K9",
+            "L9",
+            "L11"
+          ],
+          [
+            "K9",
+            "H11",
+            "L11"
+          ],
+          [
+            "K9",
+            "J8",
+            "L9",
+            "M12"
+          ],
+          [
+            "K9",
+            "J8",
+            "L9",
+            "L7"
+          ]
+        ],
+        "min_depth": 1,
+        "max_depth": 5
+      }
+    },
+    {
+      "code": "TSM-00851",
+      "name": "无外框开放外围 + 转换型黑先劫活（防外围活子稀释判死与低先验脱先漏探打劫）",
+      "tags": [
+        "ko",
+        "no_frame",
+        "trade_ko",
+        "regression"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "nb",
+        "oa",
+        "oc",
+        "od",
+        "pb",
+        "pd",
+        "qa",
+        "qe",
+        "rd",
+        "re",
+        "rf",
+        "sd"
+      ],
+      "init_white": [
+        "pc",
+        "pe",
+        "pf",
+        "qb",
+        "qc",
+        "qd",
+        "qf",
+        "qh",
+        "ra",
+        "rc",
+        "rg",
+        "sb"
+      ],
+      "crop_box": {
+        "x1": 9,
+        "y1": 0,
+        "x2": 18,
+        "y2": 9,
+        "corner": "top-right"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "T17"
+        ],
+        "is_ko": true,
+        "min_depth": 1,
+        "max_depth": 5
+      }
+    },
+    {
+      "code": "TSM-01819",
+      "name": "一手两眼净活（防仅剩己方真眼被误判双活并多走9手收官，锁定1步B2结束）",
+      "tags": [
+        "life_death",
+        "tsumego_frame",
+        "one_move",
+        "live",
+        "regression"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "aq",
+        "as",
+        "bq",
+        "cq",
+        "cr",
+        "cs"
+      ],
+      "init_white": [
+        "ao",
+        "bo",
+        "co",
+        "dp",
+        "eo",
+        "eq",
+        "er",
+        "es"
+      ],
+      "crop_box": {
+        "x1": 0,
+        "y1": 13,
+        "x2": 5,
+        "y2": 18,
+        "corner": "bottom-left"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "B2"
+        ],
+        "is_ko": false,
+        "min_depth": 1,
+        "max_depth": 1
+      }
+    },
+    {
+      "code": "TSM-01815",
+      "name": "防裙边空边界列误扩与开放边缘零先验脱先（锁定角内正手 1.T17，禁止外围 O18/P16/P18）",
+      "tags": [
+        "life_death",
+        "no_frame",
+        "skirt_guard",
+        "regression"
+      ],
+      "board_size": 19,
+      "first_player": "B",
+      "init_black": [
+        "oe",
+        "og",
+        "pe",
+        "pf",
+        "pg",
+        "qd",
+        "qg",
+        "rc",
+        "rd",
+        "rg",
+        "sb",
+        "sg"
+      ],
+      "init_white": [
+        "pb",
+        "pc",
+        "pd",
+        "qa",
+        "qc",
+        "qe",
+        "qf",
+        "rb",
+        "rf",
+        "sd",
+        "se",
+        "sf"
+      ],
+      "crop_box": {
+        "x1": 9,
+        "y1": 0,
+        "x2": 18,
+        "y2": 9,
+        "corner": "top-right"
+      },
+      "expect": {
+        "recommended_first_player": "B",
+        "color_swapped": false,
+        "best_moves_gtp": [
+          "T17"
+        ],
+        "forbidden_branch_prefixes": [
+          [
+            "O18"
+          ],
+          [
+            "P16"
+          ],
+          [
+            "P18"
+          ]
+        ],
+        "is_ko": false,
+        "min_depth": 1,
+        "max_depth": 5
+      }
+    }
+  ]
+}

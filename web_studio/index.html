@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>OpenTsumego Web Studio · Interactive 19×19 Go Tsumego Proof Viewer</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #172033;
+    --panel2: #111827;
+    --border: #2b3a55;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.14);
+    --rose: #fb7185;
+    --rose-bg: rgba(251,113,133,0.16);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.16);
+    --blue: #38bdf8;
+    --blue-bg: rgba(56,189,248,0.15);
+    --purple: #a78bfa;
+    --purple-bg: rgba(167,139,250,0.16);
+    --cyan: #22d3ee;
+    --cyan-bg: rgba(34,211,238,0.15);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 18px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.2px; }
+  .brand .sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .kpis { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+  .kpi {
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    border: 1px solid var(--border); background: var(--panel2);
+  }
+  .kpi.ok { color: var(--green); border-color: rgba(34,197,94,0.45); background: var(--green-bg); }
+  .kpi.blue { color: var(--blue); border-color: rgba(56,189,248,0.45); background: var(--blue-bg); }
+  .kpi.purple { color: var(--purple); border-color: rgba(167,139,250,0.45); background: var(--purple-bg); }
+
+  main {
+    display: grid;
+    grid-template-columns: 295px 1fr 410px;
+    flex: 1;
+    min-height: 0;
+  }
+  @media (max-width: 1220px) { main { grid-template-columns: 235px 1fr 340px; } }
+
+  .sidebar {
+    background: var(--panel2);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .cat-filter {
+    padding: 8px 8px 6px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    background: rgba(23,32,51,0.5);
+  }
+  .cat-chip {
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .cat-chip:hover { color: var(--text); border-color: #475569; }
+  .cat-chip.active { background: var(--blue-bg); color: var(--blue); border-color: var(--blue); }
+
+  .puzzle-scroll {
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+  .pitem {
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: rgba(23,32,51,0.65);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .pitem:hover { background: rgba(43,58,85,0.65); }
+  .pitem.active { background: var(--blue-bg); border-color: var(--blue); }
+  .pitem-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .pcode { font-weight: 700; font-size: 13px; font-family: ui-monospace, Consolas, monospace; }
+  .badges { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .badge { font-size: 10px; font-weight: 700; padding: 1.5px 6px; border-radius: 4px; white-space: nowrap; }
+  .badge.pass { background: var(--green-bg); color: var(--green); }
+  .badge.fail { background: var(--amber-bg); color: var(--amber); }
+  .badge.ko { background: var(--purple-bg); color: var(--purple); }
+  .badge.rank { background: var(--blue-bg); color: var(--blue); }
+  /* 9-Category Color Pills */
+  .badge.cat-life_death_live { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+  .badge.cat-life_death_kill { background: var(--rose-bg); color: var(--rose); border: 1px solid rgba(251,113,133,0.35); }
+  .badge.cat-ko_live, .badge.cat-ko_kill { background: var(--purple-bg); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.4); }
+  .badge.cat-capturing_race { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+  .badge.cat-tesuji_capture, .badge.cat-tesuji_shape, .badge.cat-direct_capture { background: var(--blue-bg); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+  .badge.cat-endgame { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(34,211,238,0.4); }
+  .badge.cat-fuseki { background: rgba(129,140,248,0.18); color: #a5b4fc; border: 1px solid rgba(129,140,248,0.4); }
+
+  .pname { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pmeta {
+    margin-top: 4px; font-size: 11px; color: #cbd5e1;
+    display: flex; justify-content: space-between; font-family: ui-monospace, Consolas, monospace;
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 16px;
+    overflow-y: auto;
+    gap: 8px;
+  }
+  .toolbar, .live-bar, .step-bar, .banner, .board-shell { width: 100%; max-width: 640px; }
+  .toolbar, .live-bar, .step-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+  .live-bar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+  .live-bar select {
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .mode-tabs {
+    display: inline-flex; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 2px;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--muted);
+    padding: 5px 11px; font-size: 12px; font-weight: 600; border-radius: 6px; cursor: pointer;
+  }
+  .mode-btn.active { background: var(--blue); color: #0b1120; }
+
+  .nav-btns { display: flex; gap: 5px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    border-radius: 7px; padding: 5px 10px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .btn:hover { background: #263550; }
+  .btn.primary { background: var(--blue); color: #0b1120; border-color: var(--blue); }
+  .btn.accent { background: var(--purple); color: #0b1120; border-color: var(--purple); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .banner {
+    padding: 8px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    border: 1px solid var(--border); background: var(--panel);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .banner.ok { background: var(--green-bg); border-color: rgba(34,197,94,0.5); color: #86efac; }
+  .banner.fail { background: var(--red-bg); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
+  .banner.info { background: var(--blue-bg); border-color: rgba(56,189,248,0.45); color: #bae6fd; }
+  .banner.warn { background: var(--amber-bg); border-color: rgba(245,158,11,0.5); color: #fde68a; }
+
+  .board-shell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px 12px;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+  }
+  .board-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding: 0 2px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+  .region-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: ui-monospace, Consolas, sans-serif;
+    font-weight: 600;
+    color: #e2e8f0;
+  }
+  .region-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--blue);
+    box-shadow: 0 0 8px var(--blue);
+  }
+  .minimap-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    padding: 2px 7px 2px 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(56,189,248,0.28);
+    background: rgba(15,23,42,0.85);
+    transition: border-color 0.15s;
+  }
+  .minimap-wrap:hover { border-color: var(--blue); }
+  canvas#minimap { display: block; border-radius: 3px; }
+  canvas#board { display: block; cursor: pointer; border-radius: 4px; }
+
+  .overlays { display: flex; gap: 11px; flex-wrap: wrap; font-size: 12px; color: #cbd5e1; }
+  .overlays label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
+
+  .inspector {
+    background: var(--panel2); border-left: 1px solid var(--border);
+    overflow-y: auto; padding: 11px 13px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .card h3 {
+    margin: 0 0 8px 0; font-size: 12.5px; font-weight: 700; color: #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  /* Dedicated Core Explanation Card */
+  .explain-card {
+    background: linear-gradient(135deg, rgba(245,158,11,0.10), rgba(56,189,248,0.10));
+    border: 1px solid rgba(245,158,11,0.42);
+    border-radius: 10px;
+    padding: 11px 13px;
+  }
+  .explain-card h3 {
+    margin: 0 0 6px 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: #fde68a;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .explain-text {
+    font-size: 12.8px;
+    line-height: 1.65;
+    color: #f8fafc;
+    letter-spacing: 0.15px;
+  }
+
+  .desc { font-size: 12px; color: #cbd5e1; line-height: 1.45; margin-bottom: 7px; }
+  .kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11.5px; }
+  .kv { background: var(--panel2); padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(43,58,85,0.75); }
+  .kv .k { font-size: 10.5px; color: var(--muted); }
+  .kv .v { font-size: 12px; font-weight: 700; margin-top: 2px; font-family: ui-monospace, Consolas, monospace; }
+
+  .subbox {
+    margin-top: 8px; padding: 8px 10px; border-radius: 7px;
+    background: var(--panel2); border: 1px solid rgba(167,139,250,0.35); font-size: 11.5px;
+  }
+  .subrow { display: flex; justify-content: space-between; margin: 2px 0; font-family: ui-monospace, Consolas, monospace; }
+
+  .branch-list { display: flex; flex-direction: column; gap: 6px; }
+  .branch-btn {
+    text-align: left; padding: 7px 9px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--panel2); color: var(--text); cursor: pointer;
+  }
+  .branch-btn:hover { background: #22304a; }
+  .branch-btn.active { border-color: var(--blue); background: var(--blue-bg); }
+  .branch-head { display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .branch-lbl { font-size: 12px; font-weight: 700; }
+  .branch-lbl.ok { color: var(--green); }
+  .branch-lbl.fail { color: var(--red); }
+  .branch-seq { font-size: 11.5px; font-family: ui-monospace, Consolas, monospace; color: #e2e8f0; }
+  .branch-cmt { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  table.cand { width: 100%; border-collapse: collapse; font-size: 11px; font-family: ui-monospace, Consolas, monospace; }
+  table.cand th, table.cand td { padding: 4px 4px; border-bottom: 1px solid rgba(43,58,85,0.6); text-align: right; }
+  table.cand th:first-child, table.cand td:first-child { text-align: left; }
+  table.cand th { color: var(--muted); }
+  table.cand tr.is-ok td:first-child { color: var(--green); font-weight: 700; }
+  table.cand tr.is-dis td:first-child { color: var(--red); }
+
+  textarea.sgf-box {
+    width: 100%; height: 66px; background: var(--panel2); color: #cbd5e1;
+    border: 1px solid var(--border); border-radius: 6px; padding: 6px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11px; resize: vertical;
+  }
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(2,6,23,0.72);
+    display: none; align-items: center; justify-content: center; z-index: 99;
+  }
+  .modal-mask.open { display: flex; }
+  .modal-box {
+    width: min(560px, 92vw); background: var(--panel); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  }
+  .modal-box h2 { margin: 0 0 8px; font-size: 15px; }
+  .modal-box textarea {
+    width: 100%; height: 120px; background: var(--panel2); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 12px;
+  }
+  .modal-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>OpenTsumego Web Studio · 19×19 局部围棋死活证明交互台</h1>
+    <div class="sub" id="engineSubtitle">加载中...</div>
+  </div>
+  <div class="nav-btns">
+    <div class="kpis" id="kpiBar"></div>
+    <a class="btn primary" href="https://tsumegolab.com" target="_blank" rel="noopener" style="text-decoration:none;">🎯 在线刷 21,000+ 题 · TsumegoLab</a>
+  </div>
+</header>
+
+<main>
+  <aside class="sidebar">
+    <div class="cat-filter" id="datasetBar" style="border-bottom:1px solid var(--border);background:rgba(15,23,42,0.85);"></div>
+    <div class="cat-filter" id="catFilterBar"></div>
+    <div class="puzzle-scroll" id="puzzleList"></div>
+  </aside>
+
+  <section class="stage">
+    <div class="toolbar">
+      <div class="mode-tabs">
+        <button class="mode-btn active" id="btnModeQuiz">🎯 做题模式</button>
+        <button class="mode-btn" id="btnModeStudy">🔍 研究模式</button>
+        <button class="mode-btn" id="btnModeEdit">✏️ 摆题/改棋</button>
+      </div>
+      <div class="nav-btns">
+        <button class="btn" id="btnPrevPuzzle">上一题</button>
+        <button class="btn" id="btnNextPuzzle">下一题</button>
+        <button class="btn" id="btnToggleFull">19×19 全盘/局部</button>
+        <button class="btn" id="btnOpenSgfModal">📂 导入 SGF</button>
+        <button class="btn" id="btnLoadEndgame">📐 加载官子题</button>
+      </div>
+    </div>
+
+    <div class="live-bar">
+      <div class="nav-btns">
+        <span style="color:var(--muted);">离线基准演示模式：支持做题验证、AND-OR 变化树回放、自由摆棋与 SGF 导入预览</span>
+        <span id="editTools" style="display:none;margin-left:4px;">
+          <button class="btn" id="btnEditBlack">⚫ 放黑</button>
+          <button class="btn" id="btnEditWhite">⚪ 放白</button>
+          <button class="btn" id="btnEditClear">清空</button>
+        </span>
+      </div>
+      <div class="nav-btns">
+        <a class="btn accent" href="https://tsumegolab.com/open/playground" target="_blank" rel="noopener" style="text-decoration:none;">⚡ 在线体验证明演示台</a>
+        <a class="btn primary" href="https://tsumegolab.com" target="_blank" rel="noopener" style="text-decoration:none;">21,000+ 题库 →</a>
+      </div>
+    </div>
+
+    <div class="banner info" id="statusBanner">
+      <span id="statusText">黑先：请直接在棋盘上点击落子验证</span>
+      <button class="btn" id="btnReset">重置棋盘</button>
+    </div>
+
+    <div class="board-shell">
+      <div class="board-header">
+        <div class="region-pill">
+          <span class="region-dot"></span>
+          <span id="regionLabel">19×19 局部</span>
+        </div>
+        <div class="minimap-wrap" id="minimapToggle" title="点击切换 19×19 全盘 / 局部截取视角">
+          <canvas id="minimap" width="38" height="38"></canvas>
+          <span id="minimapHint" style="font-size:11px;color:#cbd5e1;">19×19 缩略图</span>
+        </div>
+      </div>
+      <canvas id="board" width="530" height="530"></canvas>
+    </div>
+
+    <div class="step-bar">
+      <div class="nav-btns">
+        <button class="btn" id="btnFirst">⏮ 开头</button>
+        <button class="btn" id="btnBack">◀ 上一手</button>
+        <button class="btn" id="btnForward">▶ 下一手</button>
+        <button class="btn" id="btnLast">⏭ 终局</button>
+        <button class="btn primary" id="btnShowAnswer">一键看正解</button>
+      </div>
+      <div class="overlays">
+        <label><input type="checkbox" id="chkNumbers" checked /> 手数</label>
+        <label><input type="checkbox" id="chkTargets" checked /> 目标棋块</label>
+        <label><input type="checkbox" id="chkOwner" /> 归属热力图</label>
+        <label><input type="checkbox" id="chkCands" /> 首手候选</label>
+      </div>
+    </div>
+  </section>
+
+  <aside class="inspector">
+    <div class="explain-card">
+      <h3>
+        <span>💡 核心解析（证明依据）</span>
+        <span id="explainCatBadge"></span>
+      </h3>
+      <div class="explain-text" id="coreExplainText">-</div>
+    </div>
+
+    <div class="card">
+      <h3>
+        <span id="infoCode">-</span>
+        <span class="badges" id="infoBadges"></span>
+      </h3>
+      <div class="desc" id="infoName">-</div>
+      <div class="kv-grid" id="infoGrid"></div>
+      <div class="subbox" id="koBox"></div>
+      <div class="subbox" id="endgameBox" style="display:none;border-color:rgba(56,189,248,0.45);"></div>
+    </div>
+
+    <div class="card">
+      <h3>AND-OR 证明树（正解 / 变化 / 失败图）</h3>
+      <div class="branch-list" id="branchList"></div>
+    </div>
+
+    <div class="card">
+      <h3>首手证明边界（NN-df-pn）</h3>
+      <table class="cand">
+        <thead>
+          <tr><th>着法</th><th>Prior</th><th>[Lo, Hi]</th><th>局部目</th><th>状态</th></tr>
+        </thead>
+        <tbody id="candBody"></tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3>
+        <span>导出 SGF 证明树</span>
+        <button class="btn" id="btnCopySgf" style="padding:2px 8px;font-size:11px;">复制 SGF</button>
+      </h3>
+      <textarea class="sgf-box" id="sgfBox" readonly></textarea>
+    </div>
+  </aside>
+</main>
+
+<div class="modal-mask" id="sgfModal">
+  <div class="modal-box">
+    <h2>📂 导入标准 SGF 棋谱到 19×19 棋盘预览与研究</h2>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">
+      支持直接粘贴 Sabaki / OGS / 标准 SGF FF[4]（含 <code>AB[...]AW[...]PL[B/W]SZ[...]</code>），纯浏览器离线解析到切边棋盘进行摆棋与试下。
+    </div>
+    <textarea id="sgfInput" placeholder="(;GM[1]FF[4]SZ[19]PL[B]AB[aq][as][bq][cq][cr][cs]AW[ao][bo][co][dp][eo][eq][er][es])"></textarea>
+    <div class="modal-actions">
+      <span style="font-size:11.5px;color:var(--muted);">离线解析支持 9/13/19 路标准 SGF 坐标</span>
+      <div class="nav-btns">
+        <button class="btn" id="btnCloseSgfModal">取消</button>
+        <button class="btn accent" id="btnSubmitSgf">📂 解析并加载到棋盘</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="studio_data.js?v=20261214"></script>
+<script src="endgame_data.js?v=20261214" onerror="window.OPENTSUMEGO_ENDGAME_SUITE=null"></script>
+<script>
+const COLS = "ABCDEFGHJKLMNOPQRST";
+function gtpToXY(gtp, bs = 19) {
+  if (!gtp || gtp.toLowerCase() === "pass") return null;
+  const g = gtp.trim().toUpperCase();
+  const x = COLS.indexOf(g[0]);
+  const y = bs - parseInt(g.slice(1), 10);
+  return (x >= 0 && y >= 0 && x < bs && y < bs) ? [x, y] : null;
+}
+function xyToGtp(x, y, bs = 19) { return COLS[x] + String(bs - y); }
+function neighbors4(x, y, bs = 19) {
+  const out = [];
+  if (x > 0) out.push([x - 1, y]);
+  if (x + 1 < bs) out.push([x + 1, y]);
+  if (y > 0) out.push([x, y - 1]);
+  if (y + 1 < bs) out.push([x, y + 1]);
+  return out;
+}
+
+function simulateBoard(initB, initW, moves, bs = 19, firstPlayer = "B") {
+  const grid = Array.from({ length: bs }, () => Array(bs).fill(null));
+  const moveNums = Array.from({ length: bs }, () => Array(bs).fill(0));
+  for (const g of initB || []) { const p = gtpToXY(g, bs); if (p) grid[p[1]][p[0]] = "B"; }
+  for (const g of initW || []) { const p = gtpToXY(g, bs); if (p) grid[p[1]][p[0]] = "W"; }
+
+  function groupAndLibs(sx, sy) {
+    const col = grid[sy][sx], q = [[sx, sy]], seen = new Set([sy * bs + sx]), grp = [], libs = new Set();
+    while (q.length) {
+      const [cx, cy] = q.shift(); grp.push([cx, cy]);
+      for (const [nx, ny] of neighbors4(cx, cy, bs)) {
+        const c = grid[ny][nx];
+        if (c === null) libs.add(ny * bs + nx);
+        else if (c === col && !seen.has(ny * bs + nx)) { seen.add(ny * bs + nx); q.push([nx, ny]); }
+      }
+    }
+    return { grp, libs: libs.size };
+  }
+
+  let lastMove = null;
+  for (let i = 0; i < moves.length; i++) {
+    const pla = (i % 2 === 0) ? firstPlayer : (firstPlayer === "B" ? "W" : "B");
+    const opp = pla === "B" ? "W" : "B";
+    const p = gtpToXY(moves[i], bs);
+    if (!p) continue;
+    const [x, y] = p;
+    grid[y][x] = pla; moveNums[y][x] = i + 1; lastMove = [x, y];
+    for (const [nx, ny] of neighbors4(x, y, bs)) {
+      if (grid[ny][nx] === opp) {
+        const { grp, libs } = groupAndLibs(nx, ny);
+        if (libs === 0) for (const [gx, gy] of grp) { grid[gy][gx] = null; moveNums[gy][gx] = 0; }
+      }
+    }
+    if (grid[y][x] === pla) {
+      const { grp, libs } = groupAndLibs(x, y);
+      if (libs === 0) for (const [gx, gy] of grp) { grid[gy][gx] = null; moveNums[gy][gx] = 0; }
+    }
+  }
+  return { grid, moveNums, lastMove };
+}
+
+let payload = window.OPENTSUMEGO_PAYLOAD;
+const state = {
+  datasetKey: "golden",
+  idx: 0,
+  catFilter: "all",
+  mode: "quiz", // "quiz" | "study" | "edit"
+  editColor: "B",
+  fullBoard: false,
+  activeBranchIdx: 0,
+  playedMoves: [],
+  quizNode: null,
+  quizLocked: false,
+  hoverXY: null,
+};
+
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+const miniCanvas = document.getElementById("minimap");
+const mctx = miniCanvas.getContext("2d");
+
+function currentPuzzle() { return payload.puzzles[state.idx]; }
+
+function catGroup(cat) {
+  if (!cat) return "other";
+  if (cat === "ko_live" || cat === "ko_kill") return "ko";
+  if (cat === "tesuji_capture" || cat === "tesuji_shape" || cat === "direct_capture") return "tesuji";
+  return cat;
+}
+
+function getViewBounds(pz) {
+  const bs = pz.board_size || 19;
+  if (state.fullBoard || state.mode === "edit") return { x1: 0, y1: 0, x2: bs - 1, y2: bs - 1 };
+  const pts = [];
+  for (const g of (pz.init_black_gtp || []).concat(pz.init_white_gtp || [])) {
+    const p = gtpToXY(g, bs); if (p) pts.push(p);
+  }
+  for (const br of (pz.branches || [])) {
+    for (const m of (br.moves || [])) { const p = gtpToXY(m, bs); if (p) pts.push(p); }
+  }
+  if (!pts.length) return { x1: 0, y1: 0, x2: bs - 1, y2: bs - 1 };
+  let x1 = bs - 1, x2 = 0, y1 = bs - 1, y2 = 0;
+  for (const [x, y] of pts) {
+    x1 = Math.min(x1, Math.max(0, x - 1)); x2 = Math.max(x2, Math.min(bs - 1, x + 1));
+    y1 = Math.min(y1, Math.max(0, y - 1)); y2 = Math.max(y2, Math.min(bs - 1, y + 1));
+  }
+  // Snap to true 19x19 edges if within 2 lines
+  if (x1 <= 2) x1 = 0;
+  if (x2 >= bs - 3) x2 = bs - 1;
+  if (y1 <= 2) y1 = 0;
+  if (y2 >= bs - 3) y2 = bs - 1;
+
+  // Keep a clean readable local window (min 9 lines) biased toward interior continuation
+  const target = Math.max(x2 - x1 + 1, y2 - y1 + 1, 9);
+  while (x2 - x1 + 1 < target && (x1 > 0 || x2 < bs - 1)) {
+    if (x1 > 0) x1--;
+    if (x2 - x1 + 1 < target && x2 < bs - 1) x2++;
+  }
+  while (y2 - y1 + 1 < target && (y1 > 0 || y2 < bs - 1)) {
+    if (y1 > 0) y1--;
+    if (y2 - y1 + 1 < target && y2 < bs - 1) y2++;
+  }
+  return { x1, y1, x2, y2 };
+}
+
+function describeRegion(b, bs = 19) {
+  if (b.x1 === 0 && b.x2 === bs - 1 && b.y1 === 0 && b.y2 === bs - 1) {
+    return `${bs}×${bs} 全盘视角 [A1–${COLS[bs - 1]}${bs}]`;
+  }
+  const L = b.x1 === 0, R = b.x2 === bs - 1, T = b.y1 === 0, B = b.y2 === bs - 1;
+  let loc = "中腹";
+  if (T && R && !L && !B) loc = "右上角";
+  else if (T && L && !R && !B) loc = "左上角";
+  else if (B && R && !L && !T) loc = "右下角";
+  else if (B && L && !R && !T) loc = "左下角";
+  else if (T && !B) loc = "上边";
+  else if (B && !T) loc = "下边";
+  else if (L && !R) loc = "左边";
+  else if (R && !L) loc = "右边";
+  const range = `${COLS[b.x1]}${bs - b.y2}–${COLS[b.x2]}${bs - b.y1}`;
+  return `${bs}×${bs} 棋盘局部 · ${loc} [${range}]`;
+}
+
+function boardGeom(pz) {
+  const dpr = window.devicePixelRatio || 1, size = 530;
+  const bs = pz.board_size || 19;
+  const b = getViewBounds(pz);
+  const cols = b.x2 - b.x1 + 1, rows = b.y2 - b.y1 + 1;
+  const isL = b.x1 === 0, isR = b.x2 === bs - 1, isT = b.y1 === 0, isB = b.y2 === bs - 1;
+
+  // Reserve outer mahogany+coordinate rim on true edges, cutaway fade zone on cropped edges
+  const padL = isL ? 34 : 30;
+  const padR = isR ? 34 : 30;
+  const padT = isT ? 34 : 30;
+  const padB = isB ? 34 : 30;
+
+  const availW = size - padL - padR;
+  const availH = size - padT - padB;
+  const cell = Math.min(availW / Math.max(1, cols - 1), availH / Math.max(1, rows - 1));
+  const gridW = cell * (cols - 1);
+  const gridH = cell * (rows - 1);
+  const ox = padL + (availW - gridW) / 2;
+  const oy = padT + (availH - gridH) / 2;
+  return { dpr, size, bs, b, cell, ox, oy, isL, isR, isT, isB };
+}
+
+function drawMinimap(pz, b, bs) {
+  const dpr = window.devicePixelRatio || 1, sz = 38;
+  const targetPx = Math.round(sz * dpr);
+  if (miniCanvas.width !== targetPx || miniCanvas.height !== targetPx) {
+    miniCanvas.width = targetPx; miniCanvas.height = targetPx;
+    miniCanvas.style.width = sz + "px"; miniCanvas.style.height = sz + "px";
+  }
+  mctx.save();
+  mctx.setTransform(targetPx / sz, 0, 0, targetPx / sz, 0, 0);
+  mctx.fillStyle = "#c99b52";
+  mctx.fillRect(0, 0, sz, sz);
+  const p = 3, step = (sz - p * 2) / (bs - 1);
+  mctx.strokeStyle = "rgba(58,40,18,0.45)"; mctx.lineWidth = 0.6;
+  mctx.strokeRect(p, p, sz - p * 2, sz - p * 2);
+  // Star points on minimap
+  mctx.fillStyle = "#3a2812";
+  for (const sx of [3, 9, 15]) for (const sy of [3, 9, 15]) {
+    mctx.fillRect(p + sx * step - 0.5, p + sy * step - 0.5, 1.1, 1.1);
+  }
+  // Stones on full 19x19 minimap
+  for (const g of pz.init_black_gtp || []) {
+    const xy = gtpToXY(g, bs); if (!xy) continue;
+    mctx.fillStyle = "#0f172a";
+    mctx.beginPath(); mctx.arc(p + xy[0] * step, p + xy[1] * step, 1.0, 0, Math.PI * 2); mctx.fill();
+  }
+  for (const g of pz.init_white_gtp || []) {
+    const xy = gtpToXY(g, bs); if (!xy) continue;
+    mctx.fillStyle = "#ffffff";
+    mctx.beginPath(); mctx.arc(p + xy[0] * step, p + xy[1] * step, 1.0, 0, Math.PI * 2); mctx.fill();
+  }
+  // Highlight active local viewport rectangle
+  const rx = p + b.x1 * step - 1.2, ry = p + b.y1 * step - 1.2;
+  const rw = (b.x2 - b.x1) * step + 2.4, rh = (b.y2 - b.y1) * step + 2.4;
+  mctx.fillStyle = "rgba(56,189,248,0.22)";
+  mctx.fillRect(rx, ry, rw, rh);
+  mctx.strokeStyle = "#38bdf8"; mctx.lineWidth = 1.4;
+  mctx.strokeRect(rx, ry, rw, rh);
+  mctx.restore();
+}
+
+function drawBoard() {
+  const pz = currentPuzzle();
+  if (!pz) return;
+  const { dpr, size, bs, b, cell, ox, oy, isL, isR, isT, isB } = boardGeom(pz);
+  const targetPx = Math.round(size * dpr);
+  if (canvas.width !== targetPx || canvas.height !== targetPx) {
+    canvas.width = targetPx; canvas.height = targetPx;
+    canvas.style.width = size + "px"; canvas.style.height = size + "px";
+  }
+  const toPx = (x, y) => [ox + (x - b.x1) * cell, oy + (y - b.y1) * cell];
+
+  // Update 19x19 region badge & minimap
+  document.getElementById("regionLabel").textContent = describeRegion(b, bs);
+  document.getElementById("minimapHint").textContent = state.fullBoard ? "切回局部" : "点击看全盘";
+  drawMinimap(pz, b, bs);
+
+  ctx.save();
+  ctx.setTransform(targetPx / size, 0, 0, targetPx / size, 0, 0);
+
+  // Dark stage base behind board (shows through soft fade on cropped sides)
+  ctx.fillStyle = "#0f172a";
+  ctx.fillRect(0, 0, size, size);
+
+  // Compute actual kaya wood rectangle (tight to canvas on cropped edges, inset with mahogany rim on true 19x19 edges)
+  const rim = 6;
+  const wx1 = isL ? rim : 0;
+  const wy1 = isT ? rim : 0;
+  const wx2 = isR ? size - rim : size;
+  const wy2 = isB ? size - rim : size;
+
+  // Draw mahogany outer board frame ONLY along true 19x19 edges
+  ctx.fillStyle = "#452811";
+  if (isL) ctx.fillRect(0, wy1 - (isT ? rim : 0), rim, (wy2 - wy1) + (isT ? rim : 0) + (isB ? rim : 0));
+  if (isR) ctx.fillRect(size - rim, wy1 - (isT ? rim : 0), rim, (wy2 - wy1) + (isT ? rim : 0) + (isB ? rim : 0));
+  if (isT) ctx.fillRect(wx1 - (isL ? rim : 0), 0, (wx2 - wx1) + (isL ? rim : 0) + (isR ? rim : 0), rim);
+  if (isB) ctx.fillRect(wx1 - (isL ? rim : 0), size - rim, (wx2 - wx1) + (isL ? rim : 0) + (isR ? rim : 0), rim);
+
+  // Kaya wood surface gradient
+  const grad = ctx.createLinearGradient(wx1, wy1, wx2, wy2);
+  grad.addColorStop(0, "#e6c37f");
+  grad.addColorStop(0.5, "#ddb468");
+  grad.addColorStop(1, "#cfa054");
+  ctx.fillStyle = grad;
+  ctx.fillRect(wx1, wy1, wx2 - wx1, wy2 - wy1);
+
+  // Subtle wood grain lines
+  ctx.strokeStyle = "rgba(120,76,22,0.06)";
+  ctx.lineWidth = 1;
+  for (let gx = wx1 + 9; gx < wx2; gx += 14) {
+    ctx.beginPath(); ctx.moveTo(gx, wy1); ctx.lineTo(gx, wy2); ctx.stroke();
+  }
+
+  // Optional ownership heatmap
+  if (document.getElementById("chkOwner").checked && pz.root_ownership) {
+    for (let y = b.y1; y <= b.y2; y++) {
+      for (let x = b.x1; x <= b.x2; x++) {
+        const v = pz.root_ownership[y * bs + x] || 0;
+        const [px, py] = toPx(x, y);
+        const a = Math.min(0.52, Math.abs(v) * 0.55);
+        ctx.fillStyle = v >= 0 ? `rgba(15,23,42,${a})` : `rgba(255,255,255,${a})`;
+        ctx.fillRect(px - cell * 0.44, py - cell * 0.44, cell * 0.88, cell * 0.88);
+      }
+    }
+    if (pz.local_box) {
+      const [lx1, lx2, ly1, ly2] = pz.local_box;
+      const [p1x, p1y] = toPx(Math.max(b.x1, lx1), Math.max(b.y1, ly1));
+      const [p2x, p2y] = toPx(Math.min(b.x2, lx2), Math.min(b.y2, ly2));
+      ctx.strokeStyle = "rgba(56,189,248,0.85)"; ctx.lineWidth = 2; ctx.setLineDash([5, 4]);
+      ctx.strokeRect(p1x - cell * 0.48, p1y - cell * 0.48, (p2x - p1x) + cell * 0.96, (p2y - p1y) + cell * 0.96);
+      ctx.setLineDash([]);
+    }
+  }
+
+  // Draw 19x19 grid lines: solid inside visible window, smooth fading stub extensions on cropped interior edges!
+  const ext = Math.min(cell * 0.72, 26);
+  const drawFadeSeg = (x1, y1, x2, y2, lw) => {
+    const fg = ctx.createLinearGradient(x1, y1, x2, y2);
+    fg.addColorStop(0, "rgba(58,40,18,0.92)");
+    fg.addColorStop(0.55, "rgba(58,40,18,0.38)");
+    fg.addColorStop(1, "rgba(58,40,18,0.0)");
+    ctx.strokeStyle = fg; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  };
+
+  for (let x = b.x1; x <= b.x2; x++) {
+    const [px, py1] = toPx(x, b.y1);
+    const [, py2] = toPx(x, b.y2);
+    const lw = (x === 0 || x === bs - 1) ? 2.1 : 1.05;
+    ctx.strokeStyle = "#3a2812"; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(px, py1); ctx.lineTo(px, py2); ctx.stroke();
+    // Extend & fade upward/downward if cropped (interior of 19x19 board!)
+    if (!isT) drawFadeSeg(px, py1, px, py1 - ext, lw);
+    if (!isB) drawFadeSeg(px, py2, px, py2 + ext, lw);
+  }
+  for (let y = b.y1; y <= b.y2; y++) {
+    const [px1, py] = toPx(b.x1, y);
+    const [px2] = toPx(b.x2, y);
+    const lw = (y === 0 || y === bs - 1) ? 2.1 : 1.05;
+    ctx.strokeStyle = "#3a2812"; ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(px1, py); ctx.lineTo(px2, py); ctx.stroke();
+    // Extend & fade leftward/rightward if cropped (interior of 19x19 board!)
+    if (!isL) drawFadeSeg(px1, py, px1 - ext, py, lw);
+    if (!isR) drawFadeSeg(px2, py, px2 + ext, py, lw);
+  }
+
+  // Star points (Hoshi) at true 19x19 intersections (D4/D10/D16/K4/K10/K16/Q4/Q10/Q16)
+  ctx.fillStyle = "#3a2812";
+  for (const sx of [3, 9, 15]) for (const sy of [3, 9, 15]) {
+    if (sx >= b.x1 && sx <= b.x2 && sy >= b.y1 && sy <= b.y2) {
+      const [px, py] = toPx(sx, sy);
+      ctx.beginPath(); ctx.arc(px, py, Math.max(2.6, cell * 0.088), 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Soft cutaway fade vignette ONLY on cropped interior edges (visually conveys "continues on 19x19 board")
+  const fadeW = 24;
+  if (!isL) {
+    const g = ctx.createLinearGradient(0, 0, fadeW, 0);
+    g.addColorStop(0, "rgba(15,23,42,0.88)"); g.addColorStop(1, "rgba(15,23,42,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, fadeW, size);
+  }
+  if (!isR) {
+    const g = ctx.createLinearGradient(size, 0, size - fadeW, 0);
+    g.addColorStop(0, "rgba(15,23,42,0.88)"); g.addColorStop(1, "rgba(15,23,42,0)");
+    ctx.fillStyle = g; ctx.fillRect(size - fadeW, 0, fadeW, size);
+  }
+  if (!isT) {
+    const g = ctx.createLinearGradient(0, 0, 0, fadeW);
+    g.addColorStop(0, "rgba(15,23,42,0.88)"); g.addColorStop(1, "rgba(15,23,42,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, size, fadeW);
+  }
+  if (!isB) {
+    const g = ctx.createLinearGradient(0, size, 0, size - fadeW);
+    g.addColorStop(0, "rgba(15,23,42,0.88)"); g.addColorStop(1, "rgba(15,23,42,0)");
+    ctx.fillStyle = g; ctx.fillRect(0, size - fadeW, size, fadeW);
+  }
+
+  // GTP coordinates: draw clearly on true 19x19 edges (and fallback to top/left for center cutaways)
+  const showTopCoords = isT || !isB;
+  const showBotCoords = isB;
+  const showLeftCoords = isL || !isR;
+  const showRightCoords = isR;
+
+  ctx.font = "700 10.5px ui-monospace, Consolas, sans-serif";
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let x = b.x1; x <= b.x2; x++) {
+    const [px] = toPx(x, b.y1);
+    if (showTopCoords) {
+      ctx.fillStyle = isT ? "#4b3417" : "#cbd5e1";
+      ctx.fillText(COLS[x], px, isT ? (oy - 17) : 10);
+    }
+    if (showBotCoords) {
+      ctx.fillStyle = "#4b3417";
+      ctx.fillText(COLS[x], px, oy + (b.y2 - b.y1) * cell + 17);
+    }
+  }
+  for (let y = b.y1; y <= b.y2; y++) {
+    const [, py] = toPx(b.x1, y), lbl = String(bs - y);
+    if (showLeftCoords) {
+      ctx.fillStyle = isL ? "#4b3417" : "#cbd5e1";
+      ctx.fillText(lbl, isL ? (ox - 18) : 11, py);
+    }
+    if (showRightCoords) {
+      ctx.fillStyle = "#4b3417";
+      ctx.fillText(lbl, ox + (b.x2 - b.x1) * cell + 18, py);
+    }
+  }
+
+  // Stones
+  const firstPla = pz.firstPlayer || "B";
+  const { grid, moveNums, lastMove } = simulateBoard(pz.init_black_gtp, pz.init_white_gtp, state.playedMoves, bs, firstPla);
+  const showNums = document.getElementById("chkNumbers").checked;
+  const r = cell * 0.455;
+
+  for (let y = b.y1; y <= b.y2; y++) {
+    for (let x = b.x1; x <= b.x2; x++) {
+      const col = grid[y][x]; if (!col) continue;
+      const [px, py] = toPx(x, y);
+      ctx.beginPath(); ctx.arc(px + 1.4, py + 1.8, r, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(0,0,0,0.28)"; ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
+      const sg = ctx.createRadialGradient(px - r * 0.3, py - r * 0.3, r * 0.1, px, py, r);
+      if (col === "B") { sg.addColorStop(0, "#475569"); sg.addColorStop(0.35, "#1e293b"); sg.addColorStop(1, "#020617"); }
+      else { sg.addColorStop(0, "#ffffff"); sg.addColorStop(0.75, "#e2e8f0"); sg.addColorStop(1, "#cbd5e1"); }
+      ctx.fillStyle = sg; ctx.fill();
+      ctx.strokeStyle = col === "B" ? "#020617" : "#94a3b8"; ctx.lineWidth = 0.8; ctx.stroke();
+
+      const num = moveNums[y][x];
+      if (showNums && num > 0) {
+        const isLast = lastMove && lastMove[0] === x && lastMove[1] === y;
+        ctx.fillStyle = isLast ? (col === "B" ? "#fde047" : "#dc2626") : (col === "B" ? "#f8fafc" : "#0f172a");
+        ctx.font = `700 ${Math.max(9.5, Math.round(cell * 0.38))}px sans-serif`;
+        ctx.fillText(String(num), px, py + 0.5);
+      } else if (lastMove && lastMove[0] === x && lastMove[1] === y) {
+        ctx.beginPath(); ctx.arc(px, py, r * 0.32, 0, Math.PI * 2);
+        ctx.strokeStyle = col === "B" ? "#fde047" : "#dc2626"; ctx.lineWidth = 2; ctx.stroke();
+      }
+    }
+  }
+
+  // Target chain rings
+  if (document.getElementById("chkTargets").checked && state.playedMoves.length === 0) {
+    const drawRings = (list, color) => {
+      for (const gtp of list || []) {
+        const p = gtpToXY(gtp, bs); if (!p) continue;
+        const [x, y] = p;
+        if (x < b.x1 || x > b.x2 || y < b.y1 || y > b.y2 || !grid[y][x]) continue;
+        const [px, py] = toPx(x, y);
+        ctx.beginPath(); ctx.arc(px, py, r * 0.42, 0, Math.PI * 2);
+        ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.stroke();
+      }
+    };
+    drawRings(pz.b_targets_gtp, "#38bdf8");
+    drawRings(pz.w_targets_gtp, "#f97316");
+  }
+
+  // Root candidates overlay
+  if (document.getElementById("chkCands").checked && state.playedMoves.length === 0) {
+    const labels = "ABCDEFG";
+    (pz.top_moves || []).forEach((m, i) => {
+      const p = gtpToXY(m.move, bs); if (!p) return;
+      const [x, y] = p;
+      if (x < b.x1 || x > b.x2 || y < b.y1 || y > b.y2 || grid[y][x]) return;
+      const [px, py] = toPx(x, y);
+      ctx.beginPath(); ctx.arc(px, py, r * 0.72, 0, Math.PI * 2);
+      ctx.fillStyle = m.is_ok ? "rgba(34,197,94,0.88)" : "rgba(239,68,68,0.82)"; ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = `700 ${Math.max(9.5, Math.round(cell * 0.36))}px sans-serif`;
+      ctx.fillText(labels[i] || String(i + 1), px, py + 0.5);
+    });
+  }
+
+  // Hover preview stone
+  if ((state.mode === "quiz" && !state.quizLocked || state.mode === "edit") && state.hoverXY) {
+    const [hx, hy] = state.hoverXY;
+    if (hx >= b.x1 && hx <= b.x2 && hy >= b.y1 && hy <= b.y2) {
+      const [px, py] = toPx(hx, hy);
+      ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2);
+      ctx.fillStyle = (state.mode === "edit" && state.editColor === "W") ? "rgba(255,255,255,0.45)" : "rgba(15,23,42,0.38)";
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+function setBanner(type, text) {
+  document.getElementById("statusBanner").className = "banner " + type;
+  document.getElementById("statusText").textContent = text;
+}
+
+function resetPuzzleView() {
+  const pz = currentPuzzle();
+  state.playedMoves = [];
+  state.quizNode = pz.tree;
+  state.quizLocked = false;
+  if (state.mode === "edit") {
+    setBanner("warn", "摆题模式：点击 19×19 棋盘自由放置/移除棋子（右键或再点已落子处移除）");
+  } else if (state.mode === "quiz") {
+    const catStr = pz.categoryZh || (pz.is_ko ? "黑先打劫" : "黑先死活");
+    setBanner("info", `${pz.code} · ${catStr} · ${pz.difficulty?.rank || ""}（${pz.rules === "japanese" ? "日规" : "中规"}）：请直接点击棋盘落子`);
+  } else {
+    loadBranch(state.activeBranchIdx, true);
+  }
+  drawBoard();
+}
+
+function loadBranch(brIdx, jumpToEnd = true) {
+  const pz = currentPuzzle();
+  if (!pz.branches || !pz.branches.length) return;
+  state.activeBranchIdx = Math.max(0, Math.min(brIdx, pz.branches.length - 1));
+  const br = pz.branches[state.activeBranchIdx];
+  state.playedMoves = jumpToEnd ? br.moves.slice() : [];
+  setBanner(br.status === "ok" ? "ok" : "fail",
+    `${br.status === "ok" ? "✅ " : "❌ "}${br.label}：${br.moves.join(" → ")}（${br.comment || br.stop_reason}）`);
+  renderBranches();
+  drawBoard();
+}
+
+function renderDatasetBar() {
+  const bar = document.getElementById("datasetBar");
+  const hasEg = Boolean(window.OPENTSUMEGO_ENDGAME_SUITE && window.OPENTSUMEGO_ENDGAME_SUITE.puzzles?.length);
+  bar.innerHTML = `
+    <button class="cat-chip ${state.datasetKey === "golden" ? "active" : ""}" id="btnDsGolden">🏆 15黄金基准</button>
+    ${hasEg ? `<button class="cat-chip ${state.datasetKey === "endgame" ? "active" : ""}" id="btnDsEndgame">📐 官子基准</button>` : ""}
+    <a class="cat-chip" href="https://tsumegolab.com/zh/game" target="_blank" rel="noopener" style="text-decoration:none;">🎮 闯关游戏</a>`;
+  document.getElementById("btnDsGolden").onclick = () => switchDataset("golden");
+  if (hasEg) document.getElementById("btnDsEndgame").onclick = () => document.getElementById("btnLoadEndgame").click();
+}
+
+function buildEndgamePayload() {
+  const suite = window.OPENTSUMEGO_ENDGAME_SUITE;
+  if (!suite || !suite.puzzles) return null;
+  return {
+    engine: window.OPENTSUMEGO_PAYLOAD?.engine || "OpenTsumego v0.5.2",
+    backend: "Open Endgame Benchmark Suite",
+    summary: { passed: suite.puzzles.length, total: suite.puzzles.length, first_move_ok: suite.puzzles.length, ko_ok: 0, elapsed_sec: 0 },
+    puzzles: suite.puzzles.map(p => ({
+      code: p.code,
+      name: p.name,
+      board_size: p.board_size || 19,
+      firstPlayer: p.firstPlayer || "B",
+      rules: "chinese",
+      category: "endgame",
+      categoryZh: "黑先官子",
+      coreExplanationZh: "开源官子基准题（支持中规/日规对比、出入目数及双先/先手/后手分析）。在线完整训练请访问 tsumegolab.com。",
+      init_black_gtp: p.init_black_gtp,
+      init_white_gtp: p.init_white_gtp,
+      ok_firsts: p.expect?.best_first_in || [],
+      branches: [],
+      top_moves: [],
+      depth: 0,
+      elapsed_sec: 0,
+      passed: true,
+      is_ko: false,
+      ko_delta: 0,
+      best_b_base: 0,
+      best_w_base: 0,
+      difficulty: { rank: "官子", score: 0, surpriseBits: 0 },
+    })),
+  };
+}
+
+function switchDataset(key) {
+  if (key === "endgame") {
+    const egPayload = buildEndgamePayload();
+    if (egPayload) {
+      payload = egPayload;
+      state.datasetKey = "endgame";
+    }
+  } else {
+    payload = window.OPENTSUMEGO_PAYLOAD;
+    state.datasetKey = "golden";
+  }
+  state.catFilter = "all";
+  state.idx = 0;
+  updateHeaderKPIs();
+  renderDatasetBar();
+  renderCatFilter();
+  selectPuzzle(0);
+}
+
+function updateHeaderKPIs() {
+  if (!payload) return;
+  document.getElementById("engineSubtitle").textContent = `${payload.engine} · ${payload.backend}`;
+  const s = payload.summary;
+  document.getElementById("kpiBar").innerHTML = `
+    <span class="kpi ok">严格满贯 ${s.passed}/${s.total}</span>
+    <span class="kpi ok">首手 ${s.first_move_ok}/${s.total}</span>
+    <span class="kpi purple">打劫 ${s.ko_ok}/${s.total}</span>
+    <span class="kpi blue">离线基准浏览</span>`;
+}
+
+function renderCatFilter() {
+  const counts = { all: payload.puzzles.length, diff: 0, life_death_live: 0, life_death_kill: 0, ko: 0, capturing_race: 0, tesuji: 0, endgame: 0 };
+  for (const pz of payload.puzzles) {
+    const g = catGroup(pz.category);
+    if (counts[g] !== undefined) counts[g]++;
+    if (!pz.passed) counts.diff++;
+  }
+  const defs = [
+    ["all", "全部"],
+    ["diff", "仅看差异"],
+    ["life_death_kill", "净杀"],
+    ["life_death_live", "净活"],
+    ["ko", "打劫"],
+    ["capturing_race", "对杀"],
+    ["tesuji", "手筋"],
+    ["endgame", "官子"],
+  ];
+  const bar = document.getElementById("catFilterBar");
+  bar.innerHTML = defs.filter(([k]) => k === "all" || counts[k] > 0).map(([k, lbl]) => `
+    <button class="cat-chip ${state.catFilter === k ? "active" : ""}" data-cat="${k}">
+      ${lbl} (${counts[k]})
+    </button>`).join("");
+  bar.querySelectorAll(".cat-chip").forEach(btn => {
+    btn.onclick = () => { state.catFilter = btn.dataset.cat; renderCatFilter(); renderSidebar(); };
+  });
+}
+
+function renderSidebar() {
+  const list = document.getElementById("puzzleList");
+  list.innerHTML = "";
+  payload.puzzles.forEach((pz, i) => {
+    if (state.catFilter === "diff" && pz.passed) return;
+    if (state.catFilter !== "all" && state.catFilter !== "diff" && catGroup(pz.category) !== state.catFilter) return;
+    const div = document.createElement("div");
+    div.className = "pitem" + (i === state.idx ? " active" : "");
+    div.onclick = () => selectPuzzle(i);
+    const catCls = `cat-${pz.category || "life_death_kill"}`;
+    const catZh = pz.categoryZh || (pz.is_ko ? "打劫" : "死活");
+    div.innerHTML = `
+      <div class="pitem-top">
+        <span class="pcode">${pz.code}</span>
+        <span class="badges">
+          <span class="badge ${catCls}">${catZh}</span>
+          <span class="badge rank">${pz.difficulty?.rank || "-"}</span>
+        </span>
+      </div>
+      <div class="pname" title="${pz.name}">${pz.name}</div>
+      <div class="pmeta">
+        <span>首手: ${(pz.ok_firsts || []).join("/")}</span>
+        <span>d=${pz.depth} · ${pz.elapsed_sec}s</span>
+      </div>`;
+    list.appendChild(div);
+  });
+}
+
+function renderBranches() {
+  const pz = currentPuzzle(), box = document.getElementById("branchList");
+  box.innerHTML = "";
+  (pz.branches || []).forEach((br, i) => {
+    const btn = document.createElement("button");
+    btn.className = "branch-btn" + (state.mode === "study" && state.activeBranchIdx === i ? " active" : "");
+    btn.onclick = () => { state.mode = "study"; updateModeUI(); loadBranch(i, true); };
+    btn.innerHTML = `
+      <div class="branch-head">
+        <span class="branch-lbl ${br.status}">${br.status === "ok" ? "✅ " : "❌ "}${br.label}</span>
+        <span style="font-size:11px;color:var(--muted);">${br.moves.length}手</span>
+      </div>
+      <div class="branch-seq">${br.moves.map((m, k) => `${k + 1}.${m}`).join(" ")}</div>
+      ${br.comment ? `<div class="branch-cmt">${br.comment}</div>` : ""}`;
+    box.appendChild(btn);
+  });
+}
+
+function renderInspector() {
+  const pz = currentPuzzle();
+  const catCls = `cat-${pz.category || "life_death_kill"}`;
+  const catZh = pz.categoryZh || (pz.is_ko ? "打劫" : "死活");
+
+  // Core Explanation Card
+  document.getElementById("explainCatBadge").innerHTML = `<span class="badge ${catCls}">${catZh}</span>`;
+  document.getElementById("coreExplainText").textContent = pz.coreExplanationZh || "离线基准局面预览（可在右侧切换查看证明树与盘面特征）。";
+
+  // Puzzle Header & Metrics
+  document.getElementById("infoCode").textContent = `${pz.code} (${state.idx + 1}/${payload.puzzles.length})`;
+  document.getElementById("infoBadges").innerHTML = `
+    <span class="badge rank">${pz.difficulty?.rank || "-"} (${pz.difficulty?.score ?? "-"}分)</span>
+    <span class="badge pass">${pz.rules === "japanese" ? "日规" : "中规"}</span>
+    <span class="badge ${pz.passed ? "pass" : "fail"}">${pz.passed ? "PASS" : "LIVE"}</span>`;
+  document.getElementById("infoName").textContent = pz.name || "自定义局面";
+
+  document.getElementById("infoGrid").innerHTML = `
+    <div class="kv"><div class="k">识别题型</div><div class="v">${catZh}</div></div>
+    <div class="kv"><div class="k">证明正解首手</div><div class="v">${(pz.ok_firsts || []).join("/")}</div></div>
+    <div class="kv"><div class="k">深度 / 停手判据</div><div class="v">d=${pz.depth} (${pz.stop_reason})</div></div>
+    <div class="kv"><div class="k">NN 推理 / 耗时</div><div class="v">${pz.metrics?.nnEvals ?? "-"}次 · ${pz.elapsed_sec}s</div></div>`;
+
+  document.getElementById("koBox").innerHTML = `
+    <div style="font-weight:700;margin-bottom:3px;color:${pz.is_ko ? '#c4b5fd' : '#86efac'};">
+      ${pz.is_ko ? '⚡ AND-OR 双遍证劫：真打劫 (PROVEN_KO)' : '✓ AND-OR 严格证明：无条件成立 (PROVEN_UNCONDITIONAL)'}
+    </div>
+    <div class="subrow"><span>黑无限劫材局部评分 (B):</span><span>${pz.best_b_base}</span></div>
+    <div class="subrow"><span>白无限劫材局部评分 (W):</span><span>${pz.best_w_base}</span></div>
+    <div class="subrow"><span>劫材差值 Δ = B - W:</span><span style="font-weight:700;color:${pz.is_ko ? '#c4b5fd' : '#86efac'};">${pz.ko_delta >= 0 ? '+' : ''}${pz.ko_delta}</span></div>`;
+
+  const egBox = document.getElementById("endgameBox");
+  if (pz.endgame) {
+    egBox.style.display = "block";
+    egBox.innerHTML = `
+      <div style="font-weight:700;margin-bottom:3px;color:var(--blue);">📐 官子目数与先/后手分析（${pz.endgame.categoryZh}）</div>
+      <div class="subrow"><span>黑白出入目数 (Swing):</span><span>${pz.endgame.swingPoints} 目</span></div>
+      <div class="subrow"><span>单手官子价值:</span><span style="font-weight:700;color:var(--blue);">${pz.endgame.effectiveMoveValue} 目</span></div>
+      <div class="subrow"><span>黑/白后续脱先威胁:</span><span>${pz.endgame.attackerFollowupThreat} 目 / ${pz.endgame.defenderFollowupThreat} 目</span></div>
+      <div class="subrow"><span>黑先/白先最优官子:</span><span>${pz.endgame.attackerBestMove} / ${pz.endgame.defenderBestMove}</span></div>`;
+  } else {
+    egBox.style.display = "none";
+  }
+
+  document.getElementById("candBody").innerHTML = (pz.top_moves || []).map(m => `
+    <tr class="${m.is_ok ? 'is-ok' : (m.disproven ? 'is-dis' : '')}">
+      <td>${m.move}</td>
+      <td>${(m.prior * 100).toFixed(1)}%</td>
+      <td>[${m.lower.toFixed(2)},${m.upper.toFixed(2)}]</td>
+      <td>${m.local_pts}</td>
+      <td>${m.is_ok ? 'OPT ✓' : (m.disproven ? 'DIS ✗' : '?')}</td>
+    </tr>`).join("");
+
+  document.getElementById("sgfBox").value = pz.sgf || "";
+  renderBranches();
+}
+
+function updateModeUI() {
+  document.getElementById("btnModeQuiz").classList.toggle("active", state.mode === "quiz");
+  document.getElementById("btnModeStudy").classList.toggle("active", state.mode === "study");
+  document.getElementById("btnModeEdit").classList.toggle("active", state.mode === "edit");
+  document.getElementById("editTools").style.display = state.mode === "edit" ? "inline-flex" : "none";
+}
+
+function selectPuzzle(i) {
+  state.idx = (i + payload.puzzles.length) % payload.puzzles.length;
+  state.activeBranchIdx = 0;
+  renderSidebar(); renderInspector(); resetPuzzleView();
+}
+
+function eventToXY(ev) {
+  const pz = currentPuzzle();
+  if (!pz) return null;
+  const rect = canvas.getBoundingClientRect(), g = boardGeom(pz);
+  if (!rect.width || !rect.height) return null;
+  const sx = (ev.clientX - rect.left) * (g.size / rect.width);
+  const sy = (ev.clientY - rect.top) * (g.size / rect.height);
+  const gx = Math.round((sx - g.ox) / g.cell) + g.b.x1;
+  const gy = Math.round((sy - g.oy) / g.cell) + g.b.y1;
+  return (gx >= g.b.x1 && gx <= g.b.x2 && gy >= g.b.y1 && gy <= g.b.y2) ? [gx, gy] : null;
+}
+
+canvas.addEventListener("mousemove", (ev) => {
+  const needHover = (state.mode === "edit") || (state.mode === "quiz" && !state.quizLocked);
+  if (!needHover) {
+    if (state.hoverXY) { state.hoverXY = null; drawBoard(); }
+    return;
+  }
+  const xy = eventToXY(ev);
+  if (!xy && !state.hoverXY) return;
+  if (xy && state.hoverXY && xy[0] === state.hoverXY[0] && xy[1] === state.hoverXY[1]) return;
+  state.hoverXY = xy; drawBoard();
+});
+canvas.addEventListener("mouseleave", () => {
+  if (!state.hoverXY) return;
+  state.hoverXY = null; drawBoard();
+});
+
+canvas.addEventListener("click", (ev) => {
+  const pz = currentPuzzle(), bs = pz.board_size || 19, xy = eventToXY(ev);
+  if (!xy) return;
+  const mv = xyToGtp(xy[0], xy[1], bs);
+
+  if (state.mode === "edit") {
+    const bIdx = pz.init_black_gtp.indexOf(mv), wIdx = pz.init_white_gtp.indexOf(mv);
+    if (bIdx >= 0) pz.init_black_gtp.splice(bIdx, 1);
+    else if (wIdx >= 0) pz.init_white_gtp.splice(wIdx, 1);
+    else if (state.editColor === "B") pz.init_black_gtp.push(mv);
+    else pz.init_white_gtp.push(mv);
+    state.playedMoves = [];
+    drawBoard();
+    return;
+  }
+
+  if (state.mode !== "quiz" || state.quizLocked) return;
+  const firstPla = pz.firstPlayer || "B";
+  const { grid } = simulateBoard(pz.init_black_gtp, pz.init_white_gtp, state.playedMoves, bs, firstPla);
+  if (grid[xy[1]][xy[0]]) return;
+
+  const node = state.quizNode || pz.tree;
+  const child = (node?.children || []).find(c => c.move === mv && c.player === firstPla);
+  if (!child) {
+    state.playedMoves.push(mv); state.quizLocked = true;
+    setBanner("warn", `黑 ${mv} 不在正解树中（正解首手：${(pz.ok_firsts || []).join("/")}）`);
+    drawBoard(); return;
+  }
+  state.playedMoves.push(mv); state.quizNode = child; drawBoard();
+  if (!child.children || !child.children.length) {
+    state.quizLocked = true;
+    setBanner(child.status === "ok" ? "ok" : "fail",
+      `${child.status === "ok" ? "✅ 正解！" : "❌ 失败！"}${child.comment || ""}`);
+    return;
+  }
+  const wReply = child.children[0]; state.quizLocked = true;
+  setBanner("info", `白棋应对 ${wReply.move}...`);
+  setTimeout(() => {
+    state.playedMoves.push(wReply.move); state.quizNode = wReply; drawBoard();
+    if (!wReply.children || !wReply.children.length) {
+      state.quizLocked = true;
+      setBanner((child.status === "ok" && wReply.status === "ok") ? "ok" : "fail",
+        (child.status === "ok" && wReply.status === "ok") ? `✅ 正解完成！${wReply.comment || ""}` : `❌ 失败！白 ${wReply.move} 反击成立`);
+    } else {
+      state.quizLocked = false;
+      setBanner("info", `白应 ${wReply.move}，请走黑棋下一手`);
+    }
+  }, 220);
+});
+
+// Offline SGF FF[4] Viewer Parser
+const sgfModal = document.getElementById("sgfModal");
+document.getElementById("btnOpenSgfModal").onclick = () => sgfModal.classList.add("open");
+document.getElementById("btnCloseSgfModal").onclick = () => sgfModal.classList.remove("open");
+sgfModal.onclick = (e) => { if (e.target === sgfModal) sgfModal.classList.remove("open"); };
+
+function parseSgfPropList(sgf, prop, bs) {
+  const m = sgf.match(new RegExp(`${prop}((?:\\[[a-s]{2}\\])+)`, "i"));
+  if (!m) return [];
+  const out = [];
+  const re = /\[([a-s]{2})\]/gi;
+  let mm;
+  while ((mm = re.exec(m[1])) !== null) {
+    const c = mm[1].toLowerCase();
+    const x = c.charCodeAt(0) - 97, y = c.charCodeAt(1) - 97;
+    if (x >= 0 && x < bs && y >= 0 && y < bs) out.push(xyToGtp(x, y, bs));
+  }
+  return out;
+}
+
+document.getElementById("btnSubmitSgf").onclick = () => {
+  const sgf = document.getElementById("sgfInput").value.trim();
+  if (!sgf) return;
+  const szMatch = sgf.match(/SZ\[(\d+)\]/i);
+  const bs = szMatch ? Math.max(5, Math.min(19, parseInt(szMatch[1], 10))) : 19;
+  const plMatch = sgf.match(/PL\[(B|W)\]/i);
+  const fp = plMatch ? plMatch[1].toUpperCase() : "B";
+  const ib = parseSgfPropList(sgf, "AB", bs);
+  const iw = parseSgfPropList(sgf, "AW", bs);
+  if (!ib.length && !iw.length) {
+    alert("未在 SGF 中检测到 AB[...] 或 AW[...] 初始棋子。");
+    return;
+  }
+  const code = `SGF-${payload.puzzles.length + 1}`;
+  payload.puzzles.unshift({
+    code,
+    name: `导入 SGF 局面 (${fp === "W" ? "白先" : "黑先"})`,
+    board_size: bs,
+    firstPlayer: fp,
+    rules: /RU\[japanese\]/i.test(sgf) ? "japanese" : "chinese",
+    category: "life_death_kill",
+    categoryZh: fp === "W" ? "白先自定义" : "黑先自定义",
+    coreExplanationZh: "离线导入的 SGF 局面，可在摆题模式下自由调整棋子。体验 21,000+ AI 校验题库请访问 tsumegolab.com。",
+    init_black_gtp: ib,
+    init_white_gtp: iw,
+    ok_firsts: [],
+    branches: [],
+    top_moves: [],
+    depth: 0,
+    elapsed_sec: 0,
+    passed: true,
+    is_ko: false,
+    ko_delta: 0,
+    best_b_base: 0,
+    best_w_base: 0,
+    difficulty: { rank: "SGF", score: 0, surpriseBits: 0 },
+    sgf,
+  });
+  sgfModal.classList.remove("open");
+  state.catFilter = "all";
+  state.mode = "edit"; updateModeUI();
+  renderCatFilter();
+  selectPuzzle(0);
+};
+
+// Load Endgame Suite presets offline from endgame_data.js
+document.getElementById("btnLoadEndgame").onclick = () => {
+  if (!window.OPENTSUMEGO_ENDGAME_SUITE?.puzzles?.length) {
+    setBanner("warn", "未找到离线 endgame_data.js 官子套件。");
+    return;
+  }
+  switchDataset("endgame");
+  setBanner("info", `已加载 ${payload.puzzles.length} 道开源官子基准题！`);
+};
+
+document.getElementById("btnModeQuiz").onclick = () => { state.mode = "quiz"; updateModeUI(); resetPuzzleView(); };
+document.getElementById("btnModeStudy").onclick = () => { state.mode = "study"; updateModeUI(); loadBranch(state.activeBranchIdx, true); };
+document.getElementById("btnModeEdit").onclick = () => { state.mode = "edit"; updateModeUI(); resetPuzzleView(); };
+document.getElementById("btnEditBlack").onclick = () => { state.editColor = "B"; };
+document.getElementById("btnEditWhite").onclick = () => { state.editColor = "W"; };
+document.getElementById("btnEditClear").onclick = () => {
+  const pz = currentPuzzle(); pz.init_black_gtp = []; pz.init_white_gtp = []; state.playedMoves = []; drawBoard();
+};
+document.getElementById("btnReset").onclick = () => resetPuzzleView();
+document.getElementById("btnPrevPuzzle").onclick = () => selectPuzzle(state.idx - 1);
+document.getElementById("btnNextPuzzle").onclick = () => selectPuzzle(state.idx + 1);
+document.getElementById("btnToggleFull").onclick = () => { state.fullBoard = !state.fullBoard; drawBoard(); };
+document.getElementById("minimapToggle").onclick = () => { state.fullBoard = !state.fullBoard; drawBoard(); };
+document.getElementById("btnShowAnswer").onclick = () => { state.mode = "study"; updateModeUI(); loadBranch(0, true); };
+document.getElementById("btnFirst").onclick = () => { state.mode = "study"; updateModeUI(); state.playedMoves = []; drawBoard(); };
+document.getElementById("btnBack").onclick = () => { if (state.playedMoves.length) { state.playedMoves.pop(); drawBoard(); } };
+document.getElementById("btnForward").onclick = () => {
+  state.mode = "study"; updateModeUI();
+  const br = currentPuzzle().branches[state.activeBranchIdx];
+  if (br && state.playedMoves.length < br.moves.length) { state.playedMoves.push(br.moves[state.playedMoves.length]); drawBoard(); }
+};
+document.getElementById("btnLast").onclick = () => { state.mode = "study"; updateModeUI(); loadBranch(state.activeBranchIdx, true); };
+document.getElementById("btnCopySgf").onclick = () => {
+  navigator.clipboard?.writeText(document.getElementById("sgfBox").value);
+  setBanner("ok", "SGF 证明树已复制到剪贴板！");
+};
+["chkNumbers", "chkTargets", "chkOwner", "chkCands"].forEach(id => document.getElementById(id).addEventListener("change", drawBoard));
+window.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") document.getElementById("btnBack").click();
+  else if (e.key === "ArrowRight") document.getElementById("btnForward").click();
+  else if (e.key === "ArrowUp") selectPuzzle(state.idx - 1);
+  else if (e.key === "ArrowDown") selectPuzzle(state.idx + 1);
+});
+
+if (payload) {
+  updateHeaderKPIs();
+  renderDatasetBar();
+  renderCatFilter();
+  selectPuzzle(0);
+}
+</script>
+</body>
+</html>
