@@ -6,6 +6,7 @@
 
 [English](./README.md) | [简体中文](./README_ZH.md)
 
+[![Open Live Web Studio](https://img.shields.io/badge/⚡_Open_Live_Web_Studio-GitHub_Pages-8b5cf6?style=for-the-badge)](https://yanshuran.github.io/opentsumego/)
 [![Try Live Puzzles](https://img.shields.io/badge/Play_21%2C000%2B_Puzzles-tsumegolab.com-10b981?style=for-the-badge)](https://tsumegolab.com)
 [![Online Proof Demo](https://img.shields.io/badge/Live_Proof_Demo-%2Fopen%2Fplayground-3b82f6?style=for-the-badge)](https://tsumegolab.com/open/playground)
 [![Tsumego Game](https://img.shields.io/badge/Tsumego_Rush-%2Fgame-f59e0b?style=for-the-badge)](https://tsumegolab.com/en/game)

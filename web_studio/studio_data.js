@@ -48,8 +48,8 @@ window.OPENTSUMEGO_PAYLOAD = {
           "stop_reason": "refuted"
         }
       ],
-      "category": "capturing_race",
-      "categoryZh": "黑先对杀",
+      "category": "direct_capture",
+      "categoryZh": "黑先吃子",
       "code": "TSM-00001",
       "colorSwapped": false,
       "coreExplanationZh": "【黑先对杀】黑 1.L3 直接提吃白棋 4 子（同时抢占敌我双方必争急所），在对杀中先手收气获胜，局部立即定型。 防错提示：若误走 1.H2，遭白 2.L3 反击后立即失败。",
@@ -649,8 +649,8 @@ window.OPENTSUMEGO_PAYLOAD = {
           "stop_reason": "refuted"
         }
       ],
-      "category": "life_death_kill",
-      "categoryZh": "黑先净杀",
+      "category": "direct_capture",
+      "categoryZh": "黑先吃子",
       "code": "TSM-00004",
       "colorSwapped": false,
       "coreExplanationZh": "【黑先净杀】黑 1.Q1 直接提吃白棋 2 子（同时抢占敌我双方必争急所），一步击溃对手眼位与联络，局部立即定型。 防错提示：若误走 1.P3，遭白 2.Q1 反击后立即失败。",
@@ -666,7 +666,7 @@ window.OPENTSUMEGO_PAYLOAD = {
         "involvesKo": false,
         "proofDepth": 1,
         "proofNodes": 299,
-        "rank": "12K",
+        "rank": "11K",
         "score": 15.5,
         "surpriseBits": 0.27,
         "trapPriorRatio": 0.01
@@ -1337,8 +1337,8 @@ window.OPENTSUMEGO_PAYLOAD = {
           "stop_reason": "refuted"
         }
       ],
-      "category": "tesuji_capture",
-      "categoryZh": "黑先吃子手筋",
+      "category": "direct_capture",
+      "categoryZh": "黑先吃子",
       "code": "TSM-00010",
       "colorSwapped": false,
       "coreExplanationZh": "【黑先吃子手筋】黑 1.T13 直接提吃白棋 6 子（同时抢占敌我双方必争急所），一步击溃对手眼位与联络，局部立即定型。 防错提示：若误走 1.P17，遭白 2.T13 反击后立即失败。",
@@ -1354,7 +1354,7 @@ window.OPENTSUMEGO_PAYLOAD = {
         "involvesKo": false,
         "proofDepth": 1,
         "proofNodes": 700,
-        "rank": "5K",
+        "rank": "3K",
         "score": 46.2,
         "surpriseBits": 4.21,
         "trapPriorRatio": 2.81
@@ -2085,8 +2085,8 @@ window.OPENTSUMEGO_PAYLOAD = {
           "stop_reason": "refuted"
         }
       ],
-      "category": "capturing_race",
-      "categoryZh": "黑先对杀",
+      "category": "direct_capture",
+      "categoryZh": "黑先吃子",
       "code": "TSM-00018",
       "colorSwapped": false,
       "coreExplanationZh": "【黑先对杀】黑 1.N15 直接提吃白棋 5 子（同时抢占敌我双方必争急所），在对杀中先手收气获胜，局部立即定型。 防错提示：若误走 1.R11，遭白 2.N15 反击后立即失败。",
@@ -2725,8 +2725,8 @@ window.OPENTSUMEGO_PAYLOAD = {
           "stop_reason": "refuted"
         }
       ],
-      "category": "tesuji_capture",
-      "categoryZh": "黑先吃子手筋",
+      "category": "direct_capture",
+      "categoryZh": "黑先吃子",
       "code": "TSM-00023",
       "colorSwapped": false,
       "coreExplanationZh": "【黑先吃子手筋】黑 1.N11 直接提吃白棋 5 子（同时抢占敌我双方必争急所），一步击溃对手眼位与联络，局部立即定型。 防错提示：若误走 1.Q15，遭白 2.N11 反击后立即失败。",
@@ -3416,8 +3416,8 @@ window.OPENTSUMEGO_PAYLOAD = {
           "stop_reason": "refuted"
         }
       ],
-      "category": "tesuji_shape",
-      "categoryZh": "黑先手筋",
+      "category": "life_death_live",
+      "categoryZh": "黑先净活",
       "code": "TSM-00027",
       "colorSwapped": false,
       "coreExplanationZh": "【黑先手筋】黑 1.Q18 为局部关键手筋（兼顾联络与棋形要点）。 面对白最强抵抗 2.R19，黑 3.R18 精准应对锁定胜局（此后脱先亦不逆转生死）。 防错提示：若误走 1.M15，遭白 2.P18 反击后立即失败。",
@@ -3433,7 +3433,7 @@ window.OPENTSUMEGO_PAYLOAD = {
         "involvesKo": false,
         "proofDepth": 3,
         "proofNodes": 260,
-        "rank": "9K",
+        "rank": "6K",
         "score": 30.2,
         "surpriseBits": 0.02,
         "trapPriorRatio": 0.0
