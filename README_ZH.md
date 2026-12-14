@@ -6,7 +6,7 @@
 
 [English](./README.md) | [简体中文](./README_ZH.md)
 
-[![立即打开 Web Studio](https://img.shields.io/badge/⚡_%E5%9C%A8%E7%BA%BF%E6%89%93%E5%BC%80_Web_Studio-GitHub_Pages-8b5cf6?style=for-the-badge)](https://yanshuran.github.io/opentsumego/)
+[![在线证明演示台（2.1万题库）](https://img.shields.io/badge/⚡_%E5%9C%A8%E7%BA%BF%E8%AF%81%E6%98%8E%E6%BC%94%E7%A4%BA%E5%8F%B0_2.1%E4%B8%87%E9%A2%98-tsumegolab.com-8b5cf6?style=for-the-badge)](https://yanshuran.github.io/opentsumego/)
 [![在线刷 2.1 万题](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E5%88%B7_21%2C000%2B_%E9%A2%98-tsumegolab.com-10b981?style=for-the-badge)](https://tsumegolab.com/zh)
 [![在线证明演示台](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E8%AF%81%E6%98%8E%E6%BC%94%E7%A4%BA%E5%8F%B0-%2Fzh%2Fopen%2Fplayground-3b82f6?style=for-the-badge)](https://tsumegolab.com/zh/open/playground)
 [![围棋死活闯关](https://img.shields.io/badge/%E6%AD%BB%E6%B4%BB%E9%97%AF%E5%85%B3%E6%B8%B8%E6%88%8F-%2Fzh%2Fgame-f59e0b?style=for-the-badge)](https://tsumegolab.com/zh/game)
